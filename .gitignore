@@ -1,0 +1,24 @@
+# Local settings and Telegram credentials
+config.yaml
+config.local.yaml
+.env
+.env.*
+!.env.example
+
+# Listings, saved scans and local imports
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite*-*
+data/*
+!data/sample_listings.csv
+market-scan-*.csv
+
+# Python and macOS
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

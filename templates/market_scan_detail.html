@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ scan.item_query if scan else "Market scan" }} · Flip Radar</title>
+  <style>
+    body { margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:#1e2528; }
+    main { padding:28px; }
+    a { color:#175c8d; font-weight:700; text-decoration:none; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin:16px 0; }
+    .card { background:#f6f8f8; border:1px solid #d7dddf; border-radius:8px; padding:12px; }
+    .card strong { display:block; font-size:20px; margin-top:4px; }
+    table { width:100%; border-collapse:collapse; border:1px solid #d7dddf; }
+    th, td { padding:10px; border-bottom:1px solid #d7dddf; text-align:left; vertical-align:top; }
+    th { background:#eef2f3; color:#687277; font-size:12px; text-transform:uppercase; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="/market-scans">Saved Market Scans</a> · <a href="/market-scanner">Market Price Scanner</a></p>
+  {% if scan %}
+    <h1>{{ scan.item_query }}</h1>
+    <p>{{ scan.platform }} · {{ scan.created_at }} · <a href="/market-scans/{{ scan.id }}/export.csv">Export CSV</a></p>
+    <div class="cards">
+      <div class="card">Valid listings<strong>{{ scan.valid_count }}</strong></div>
+      <div class="card">Median<strong>{{ "%.0f"|format(scan.median_price_eur) }} EUR</strong></div>
+      <div class="card">Average<strong>{{ "%.0f"|format(scan.average_price_eur) }} EUR</strong></div>
+      <div class="card">Max buy<strong>{{ "%.0f"|format(scan.recommended_max_buy_price_eur) }} EUR</strong></div>
+      <div class="card">Opening offer<strong>{{ "%.0f"|format(scan.opening_offer_eur) }} EUR</strong></div>
+      <div class="card">Verdict<strong>{{ scan.verdict }}</strong></div>
+    </div>
+    <table>
+      <thead><tr><th>Title</th><th>Type</th><th>Original</th><th>EUR</th><th>RSD</th><th>Location</th><th>Included</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for listing in listings %}
+          <tr>
+            <td>{{ listing.title }}{% if listing.url %}<div><a href="{{ listing.url }}" target="_blank" rel="noreferrer">Open</a></div>{% endif %}</td>
+            <td>{{ listing.listing_type }}</td>
+            <td>{{ listing.original_price }}</td>
+            <td>{{ "%.0f"|format(listing.price_eur) }}</td>
+            <td>{{ "%.0f"|format(listing.price_rsd) }}</td>
+            <td>{{ listing.location }}</td>
+            <td>{{ "yes" if listing.included else "no" }}</td>
+            <td>{{ listing.exclusion_reason }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <h1>Scan not found</h1>
+  {% endif %}
+</main>
+</body>
+</html>

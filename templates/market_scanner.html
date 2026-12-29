@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Price Scanner · Flip Radar</title>
+  <style>
+    :root { --ink:#1e2528; --muted:#687277; --line:#d7dddf; --panel:#f6f8f8; --ok:#11733b; --bad:#8b1a12; --blue:#175c8d; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); }
+    header { padding:22px 28px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:16px; align-items:center; }
+    main { padding:22px 28px 36px; display:grid; grid-template-columns:380px 1fr; gap:22px; align-items:start; }
+    a { color:var(--blue); font-weight:700; text-decoration:none; }
+    h1 { margin:0; font-size:28px; }
+    h2 { margin:0 0 14px; font-size:18px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+    form { display:grid; gap:10px; }
+    label { font-size:12px; color:var(--muted); font-weight:800; display:grid; gap:5px; }
+    input, select, textarea, button { font:inherit; border:1px solid var(--line); border-radius:6px; padding:9px 10px; background:white; min-width:0; }
+    textarea { min-height:160px; resize:vertical; }
+    button { background:var(--ink); color:white; border-color:var(--ink); font-weight:800; cursor:pointer; }
+    .inline { display:flex; gap:8px; }
+    .inline > * { flex:1; }
+    .checkline { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; font-weight:800; }
+    .checkline input { width:auto; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; }
+    .card { background:white; border:1px solid var(--line); border-radius:8px; padding:12px; }
+    .card strong { display:block; font-size:20px; margin-top:4px; }
+    .verdict { color:var(--ok); }
+    table { width:100%; border-collapse:collapse; background:white; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    th, td { padding:10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; font-size:14px; }
+    th { background:#eef2f3; font-size:12px; color:var(--muted); text-transform:uppercase; }
+    .excluded { color:var(--bad); font-weight:800; }
+    .included { color:var(--ok); font-weight:800; }
+    .muted { color:var(--muted); }
+    @media (max-width:980px) { main { grid-template-columns:1fr; padding:16px; } header { padding:18px 16px; flex-direction:column; align-items:flex-start; } table { display:block; overflow-x:auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Market Price Scanner</h1>
+      <div class="muted">Analyze public search results URLs to estimate fair resale pricing.</div>
+    </div>
+    <nav><a href="/">Dashboard</a> · <a href="/market-scans">Saved Market Scans</a></nav>
+  </header>
+  <main>
+    <aside class="panel">
+      <h2>Scan item</h2>
+      {% if message %}<p class="excluded">{{ message }}</p>{% endif %}
+      <form action="/market-scanner/analyze" method="post">
+        <label>Item name / search query <input name="item_query" value="{{ query }}" required></label>
+        <label>Platform
+          <select name="platform">
+            {% for option in ["KupujemProdajem", "Facebook Marketplace", "Other"] %}
+              <option {% if platform == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Public search URL <input name="public_url" value="{{ form.public_url if form else '' }}" placeholder="https://..." required></label>
+        <div class="inline">
+          <label>Target profit EUR <input name="target_profit_eur" type="number" step="1" value="{{ form.target_profit_eur if form else 35 }}"></label>
+          <label>Costs EUR <input name="estimated_costs_eur" type="number" step="1" value="{{ form.estimated_costs_eur if form else 5 }}"></label>
+        </div>
+        <div class="inline">
+          <label>Desired ROI % <input name="desired_roi_percent" type="number" step="1" value="{{ form.desired_roi_percent if form else 30 }}"></label>
+          <label>Target buy EUR <input name="target_buy_price_eur" type="number" step="1" value="{{ form.target_buy_price_eur if form else 0 }}"></label>
+        </div>
+        <div class="inline">
+          <label>Minimum valid price EUR <input name="min_valid_price_eur" type="number" step="1" value="{{ form.min_valid_price_eur if form else 0 }}"></label>
+          <label>Maximum valid price EUR <input name="max_valid_price_eur" type="number" step="1" value="{{ form.max_valid_price_eur if form else 0 }}"></label>
+        </div>
+        <label>Notes <textarea name="notes">{{ form.notes if form else "" }}</textarea></label>
+        <label class="checkline"><input name="include_suspicious" type="checkbox" value="true" {% if form and form.include_suspicious %}checked{% endif %}> Include suspicious/broken listings</label>
+        <label class="checkline"><input name="include_placeholder_listings" type="checkbox" value="true" {% if form and form.include_placeholder_listings %}checked{% endif %}> Include placeholder listings</label>
+        <label class="checkline"><input name="include_dealer_catalog" type="checkbox" value="true" {% if form and form.include_dealer_catalog %}checked{% endif %}> Include dealer catalog listings</label>
+        <label class="checkline"><input name="include_broken_parts" type="checkbox" value="true" {% if form and form.include_broken_parts %}checked{% endif %}> Include broken/parts listings</label>
+        <label class="checkline"><input name="apply_min_realistic_price" type="checkbox" value="true" {% if not form or form.apply_min_realistic_price %}checked{% endif %}> Apply minimum realistic price filter</label>
+        <label class="checkline"><input name="save_report" type="checkbox" value="true"> Save report after analysis</label>
+        <button type="submit">Analyze</button>
+      </form>
+    </aside>
+
+    <section>
+      {% if analysis %}
+        <div class="panel">
+          <h2>Summary</h2>
+          <div class="cards">
+            <div class="card">Valid listings<strong>{{ analysis.valid_count }}</strong></div>
+            <div class="card">Total found<strong>{{ analysis.total_count }}</strong></div>
+            <div class="card">Placeholders excluded<strong>{{ analysis.placeholder_excluded_count }}</strong></div>
+            <div class="card">Broken excluded<strong>{{ analysis.broken_excluded_count }}</strong></div>
+            <div class="card">Outliers excluded<strong>{{ analysis.outlier_excluded_count }}</strong></div>
+            <div class="card">Median<strong>{{ "%.0f"|format(analysis.median_price_eur) }} EUR</strong></div>
+            <div class="card">Average<strong>{{ "%.0f"|format(analysis.average_price_eur) }} EUR</strong></div>
+            <div class="card">Conservative resale<strong>{{ "%.0f"|format(analysis.conservative_resale_price_eur) }} EUR</strong></div>
+            <div class="card">Max buy<strong>{{ "%.0f"|format(analysis.recommended_max_buy_price_eur) }} EUR</strong></div>
+            <div class="card">Opening offer<strong>{{ "%.0f"|format(analysis.opening_offer_eur) }} EUR</strong></div>
+            <div class="card">Verdict<strong class="verdict">{{ analysis.verdict }}</strong></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Extracted listings</h2>
+          <table>
+            <thead><tr><th>Title</th><th>Type</th><th>Original</th><th>EUR</th><th>RSD</th><th>Location</th><th>Included</th><th>Reason</th></tr></thead>
+            <tbody>
+              {% for listing in analysis.listings %}
+                <tr>
+                  <td>{{ listing.title }}{% if listing.url %}<div><a href="{{ listing.url }}" target="_blank" rel="noreferrer">Open</a></div>{% endif %}</td>
+                  <td>{{ listing.listing_type }}</td>
+                  <td>{{ listing.original_price }}</td>
+                  <td>{{ "%.0f"|format(listing.price_eur) }}</td>
+                  <td>{{ "%.0f"|format(listing.price_rsd) }}</td>
+                  <td>{{ listing.location }}</td>
+                  <td class="{{ 'included' if listing.included else 'excluded' }}">{{ "yes" if listing.included else "no" }}</td>
+                  <td>{{ listing.exclusion_reason }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="panel muted">Run a scan to see market pricing, outlier filtering, and flip math.</div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,286 @@
+telegram:
+  bot_token: ''
+  chat_id: ''
+currency:
+  eur_to_rsd: 117.2
+alerts:
+  score_threshold: 72
+  min_profit_rsd: 3500
+  min_roi_percent: 25
+defaults:
+  target_roi_percent: 30
+  min_profit_rsd: 3500
+  costs_rsd: 600
+  alert_on_import: false
+suspicious_words:
+- neispravno
+- osteceno
+- oštećeno
+- bez garancije
+- ne znam da li radi
+- hitno
+- za delove
+- polomljeno
+categories:
+- name: GPUs
+  keywords:
+  - rtx
+  - geforce
+  - nvidia
+  - amd
+  - radeon
+  - gpu
+  - graficka
+  - grafička
+  excluded_keywords:
+  - mining
+  - kopano
+  - neispravno
+  location_preference: Beograd
+  condition_notes: Prefer working cards with test proof.
+  allow_broken: false
+  model_targets:
+  - name: RTX 3070 Ti
+    keywords:
+    - rtx 3070 ti
+    - 3070ti
+    - 3070 ti
+    excluded_keywords:
+    - kopano
+    - neispravno
+    min_price: 25000
+    max_buy_price: 40000
+    estimated_resale_price: 52000
+    minimum_profit_margin: 25
+    allow_broken: false
+- name: headphones
+  keywords:
+  - beyerdynamic
+  - dt770
+  - dt 770
+  - sony wh
+  - sennheiser
+  - slusalice
+  - slušalice
+  excluded_keywords:
+  - kopija
+  - fake
+  - neispravno
+  location_preference: Beograd
+  condition_notes: Check pads, cable, and channel balance.
+  allow_broken: false
+- name: microphones
+  keywords:
+  - rode
+  - shure
+  - audio technica
+  - mikrofon
+  - nt1
+  - podmic
+  excluded_keywords:
+  - neispravno
+  - sum
+  - šum
+  location_preference: Beograd
+  condition_notes: Ask for audio sample.
+  allow_broken: false
+- name: cameras
+  keywords:
+  - sony a7
+  - canon
+  - nikon
+  - fuji
+  - kamera
+  - aparat
+  excluded_keywords:
+  - neispravno
+  - mrtav pixel
+  - mrtav piksel
+  location_preference: Beograd
+  condition_notes: Check shutter count, sensor, battery.
+  allow_broken: false
+- name: consoles
+  keywords:
+  - playstation
+  - ps4
+  - ps5
+  - xbox
+  - switch
+  - konzola
+  excluded_keywords:
+  - banovan
+  - neispravno
+  - bez slike
+  location_preference: Novi Sad
+  condition_notes: Prefer bundle with controllers.
+  allow_broken: false
+- name: Nintendo DS / DSi / PSP
+  keywords:
+  - nintendo ds
+  - dsi
+  - 3ds
+  - psp
+  - vita
+  excluded_keywords:
+  - neispravno
+  - bez punjaca
+  - bez punjača
+  location_preference: Beograd
+  condition_notes: Check hinges, screens, charger.
+  allow_broken: false
+- name: MacBooks
+  keywords:
+  - macbook
+  - air m1
+  - pro m1
+  - m2
+  - apple laptop
+  excluded_keywords:
+  - icloud
+  - zakljucan
+  - zaključan
+  - neispravno
+  location_preference: Beograd
+  condition_notes: Check battery cycles and iCloud status.
+  allow_broken: false
+  model_targets:
+  - name: MacBook Air M1
+    keywords:
+    - macbook air m1
+    - air m1
+    - mgn63
+    - mgnd3
+    excluded_keywords:
+    - icloud
+    - zakljucan
+    - zaključan
+    - neispravno
+    min_price: 45000
+    max_buy_price: 68000
+    estimated_resale_price: 85000
+    minimum_profit_margin: 20
+    allow_broken: false
+  - name: MacBook Pro M1 Pro
+    keywords:
+    - macbook pro m1 pro
+    - m1 pro
+    - 14 inch
+    - 14-inch
+    excluded_keywords:
+    - icloud
+    - zakljucan
+    - zaključan
+    - neispravno
+    min_price: 90000
+    max_buy_price: 135000
+    estimated_resale_price: 170000
+    minimum_profit_margin: 20
+    allow_broken: false
+- name: fragrances
+  keywords:
+  - parfem
+  - decant
+  - tom ford
+  - dior
+  - chanel
+  - xerjoff
+  excluded_keywords:
+  - kopija
+  - fake
+  - tester?
+  location_preference: Beograd
+  condition_notes: Avoid suspicious bottles; decants can be valid.
+  allow_broken: false
+- name: monitors
+  keywords:
+  - monitor
+  - 144hz
+  - 165hz
+  - lg
+  - dell
+  - benq
+  - asus
+  excluded_keywords:
+  - linije
+  - mrtvi pikseli
+  - neispravno
+  location_preference: Beograd
+  condition_notes: Ask for uniformity and dead-pixel photos.
+  allow_broken: false
+market_scanner:
+  default_category: default
+  include_placeholder_listings: false
+  placeholder_phrases:
+  - više modela
+  - vise modela
+  - razni modeli
+  - sve cene
+  - cene u opisu
+  - cena u opisu
+  - cena po dogovoru
+  - dogovor
+  - pitajte za cenu
+  - lager
+  - ponuda
+  - dostupno više
+  - dostupno vise
+  - od 20e
+  - od 30e
+  - već od
+  - vec od
+  dealer_phrases:
+  - lager
+  - ponuda
+  - dostupno
+  - cenovnik
+  - uvoz
+  - prodavnica
+  broken_phrases:
+  - neispravno
+  - oštećeno
+  - osteceno
+  - pokvareno
+  - ne radi
+  - za delove
+  - delovi
+  gpu_model_numbers:
+  - '2060'
+  - '2070'
+  - '2080'
+  - '3060'
+  - '3070'
+  - '3080'
+  - '3090'
+  - '4060'
+  - '4070'
+  - '4080'
+  - '4090'
+  - '5060'
+  - '5070'
+  - '5080'
+  - '5090'
+  - '1060'
+  - '1070'
+  - '1080'
+  - '1660'
+  - '580'
+  - '590'
+  - '5600'
+  - '5700'
+  - '6600'
+  - '6700'
+  - '6800'
+  - '6900'
+  - '7600'
+  - '7700'
+  - '7800'
+  - '7900'
+  category_rules:
+    default:
+      min_realistic_price_eur: 0
+      placeholder_price_threshold_eur: 0
+      multi_model_count_threshold: 3
+    GPUs:
+      min_realistic_price_eur: 80
+      placeholder_price_threshold_eur: 60
+      multi_model_count_threshold: 3

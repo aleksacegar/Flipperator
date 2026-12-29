@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flip Radar</title>
+  <style>
+    :root { color-scheme: light; --ink:#1e2528; --muted:#687277; --line:#d7dddf; --panel:#f6f8f8; --hot:#b3261e; --ok:#11733b; --blue:#175c8d; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:#ffffff; }
+    header { padding:22px 28px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    nav { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    h1 { font-size:28px; margin:0; letter-spacing:0; }
+    h2 { font-size:18px; margin:0 0 14px; }
+    h3 { font-size:15px; margin:0 0 10px; }
+    main { padding:22px 28px 36px; display:grid; grid-template-columns: 360px 1fr; gap:22px; align-items:start; }
+    section, aside { min-width:0; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+    form { display:grid; gap:10px; }
+    label { font-size:12px; font-weight:700; color:var(--muted); display:grid; gap:5px; }
+    input, select, textarea, button { font:inherit; border:1px solid var(--line); border-radius:6px; padding:9px 10px; background:white; min-width:0; }
+    textarea { min-height:72px; resize:vertical; }
+    button { cursor:pointer; background:var(--ink); color:white; border-color:var(--ink); font-weight:700; }
+    .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:14px; }
+    .filters label { width:180px; }
+    table { width:100%; border-collapse:collapse; background:white; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    th, td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; font-size:14px; }
+    th { background:#eef2f3; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    tr:last-child td { border-bottom:0; }
+    a { color:var(--blue); text-decoration:none; font-weight:700; }
+    .score { font-weight:800; }
+    .score.hot { color:var(--hot); }
+    .profit { color:var(--ok); font-weight:800; }
+    .muted { color:var(--muted); }
+    .hot-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px; }
+    .deal { border:1px solid var(--line); border-radius:8px; padding:12px; background:white; }
+    .deal strong { display:block; margin-bottom:6px; }
+    .inline { display:flex; gap:8px; align-items:center; }
+    .inline > * { flex:1; }
+    .status-form { display:grid; grid-template-columns: 128px minmax(160px, 1fr) 72px; gap:8px; }
+    .listing-actions { display:grid; gap:8px; }
+    .settings { display:grid; gap:12px; }
+    .category-editor { background:white; border:1px solid var(--line); border-radius:8px; padding:12px; display:grid; gap:10px; }
+    .category-editor summary { cursor:pointer; font-weight:800; display:flex; justify-content:space-between; gap:10px; }
+    .category-editor form { margin-top:10px; }
+    .model-targets { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; display:grid; gap:10px; }
+    .model-editor { border:1px solid var(--line); border-radius:8px; padding:10px; background:#fbfcfc; }
+    .model-editor summary { font-size:14px; }
+    .small-button { padding:7px 9px; font-size:12px; }
+    .danger-button { background:#8b1a12; border-color:#8b1a12; }
+    .checkline { display:flex; gap:8px; align-items:center; color:var(--muted); font-size:12px; font-weight:700; }
+    .checkline input { width:auto; }
+    @media (max-width: 980px) { main { grid-template-columns:1fr; padding:16px; } header { padding:18px 16px; align-items:flex-start; flex-direction:column; } table { display:block; overflow-x:auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Flip Radar</h1>
+      <div class="muted">Local-first deal scoring for safe, manually supplied listings.</div>
+    </div>
+    <nav>
+      <a href="/market-scanner">Market Price Scanner</a>
+      <a href="/market-scans">Saved Market Scans</a>
+      <form action="/seed" method="post"><button type="submit">Load sample listings</button></form>
+    </nav>
+  </header>
+  <main>
+    <aside>
+      <div class="panel">
+        <h2>Add listing</h2>
+        <form action="/listings" method="post">
+          <label>Title <input name="title" required></label>
+          <div class="inline">
+            <label>Price RSD <input name="price" type="number" step="1" required></label>
+            <label>Platform <select name="platform"><option>KupujemProdajem</option><option>Facebook Marketplace</option><option>other</option></select></label>
+          </div>
+          <label>URL <input name="url"></label>
+          <div class="inline">
+            <label>Location <input name="location"></label>
+            <label>Seller <input name="seller_name"></label>
+          </div>
+          <label>Category <select name="category" id="listing-category"><option value="">Auto detect</option>{% for c in categories %}<option>{{ c.name }}</option>{% endfor %}</select></label>
+          <label>Model <select name="model_target" id="listing-model" disabled><option value="">Choose a category first</option></select></label>
+          <label>Date found <input name="date_found" type="date"></label>
+          <label>Image URL <input name="image_url"></label>
+          <label>Description <textarea name="description"></textarea></label>
+          <button type="submit">Score listing</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Import</h2>
+        <form action="/imports/csv" method="post" enctype="multipart/form-data">
+          <label>CSV file <input name="file" type="file" accept=".csv" required></label>
+          <button type="submit">Import CSV</button>
+        </form>
+        <br>
+        <form action="/imports/html" method="post" enctype="multipart/form-data">
+          <label>Saved HTML <input name="file" type="file" accept=".html,.htm" required></label>
+          <label>Platform <input name="platform" value="other"></label>
+          <button type="submit">Import HTML</button>
+        </form>
+      </div>
+
+      <div class="panel settings" id="watchlist-settings">
+        <h2>Watchlist settings</h2>
+        {% for c in categories %}
+          {% set category_index = loop.index0 %}
+          <details class="category-editor">
+            <summary>
+              <span>{{ c.name }}</span>
+              <span>{{ (c.model_targets or []) | length }} models</span>
+            </summary>
+            <form action="/settings/categories/{{ loop.index0 }}" method="post">
+              <label>Keywords <textarea name="keywords">{{ c.keywords | join(", ") }}</textarea></label>
+              <label>Excluded keywords <textarea name="excluded_keywords">{{ c.excluded_keywords | join(", ") }}</textarea></label>
+              <label>Location preference <input name="location_preference" value="{{ c.location_preference }}"></label>
+              <label>Condition notes <textarea name="condition_notes">{{ c.condition_notes }}</textarea></label>
+              <label class="checkline"><input name="allow_broken" type="checkbox" value="true" {% if c.allow_broken %}checked{% endif %}> Allow broken items in this category</label>
+              <button type="submit">Save {{ c.name }}</button>
+            </form>
+            <div class="model-targets">
+              <h3>Exact models</h3>
+              {% for model in c.model_targets or [] %}
+                {% set model_index = loop.index0 %}
+                <details class="model-editor">
+                  <summary>
+                    <span>{{ model.name }}</span>
+                    <span>{{ "%.0f"|format(model.estimated_resale_price) }} RSD</span>
+                  </summary>
+                  <form action="/settings/categories/{{ category_index }}/models/{{ model_index }}" method="post">
+                    <label>Model name <input name="name" value="{{ model.name }}" required></label>
+                    <label>Match keywords <textarea name="keywords">{{ model.keywords | join(", ") }}</textarea></label>
+                    <label>Excluded keywords <textarea name="excluded_keywords">{{ model.excluded_keywords | join(", ") }}</textarea></label>
+                    <div class="inline">
+                      <label>Minimum price <input name="min_price" type="number" step="1" value="{{ model.min_price }}"></label>
+                      <label>Max buy price <input name="max_buy_price" type="number" step="1" value="{{ model.max_buy_price }}"></label>
+                    </div>
+                    <div class="inline">
+                      <label>Resale estimate <input name="estimated_resale_price" type="number" step="1" value="{{ model.estimated_resale_price }}"></label>
+                      <label>Minimum margin % <input name="minimum_profit_margin" type="number" step="1" value="{{ model.minimum_profit_margin }}"></label>
+                    </div>
+                    <label class="checkline"><input name="allow_broken" type="checkbox" value="true" {% if model.allow_broken %}checked{% endif %}> Allow broken items for this model</label>
+                    <button class="small-button" type="submit">Save model</button>
+                  </form>
+                  <form action="/settings/categories/{{ category_index }}/models/{{ model_index }}/delete" method="post">
+                    <button class="small-button danger-button" type="submit">Delete model</button>
+                  </form>
+                </details>
+              {% else %}
+                <div class="muted">No exact models yet.</div>
+              {% endfor %}
+              <form action="/settings/categories/{{ category_index }}/models" method="post">
+                <h3>Add exact model</h3>
+                <label>Model name <input name="name" placeholder="M1 Pro" required></label>
+                <label>Match keywords <textarea name="keywords" placeholder="macbook pro m1, m1 pro, 14 inch"></textarea></label>
+                <label>Excluded keywords <textarea name="excluded_keywords" placeholder="icloud, zakljucan"></textarea></label>
+                <div class="inline">
+                  <label>Minimum price <input name="min_price" type="number" step="1" value="0"></label>
+                  <label>Max buy price <input name="max_buy_price" type="number" step="1" value="0"></label>
+                </div>
+                <div class="inline">
+                  <label>Resale estimate <input name="estimated_resale_price" type="number" step="1" value="0"></label>
+                  <label>Minimum margin % <input name="minimum_profit_margin" type="number" step="1" value="{{ config.defaults.target_roi_percent }}"></label>
+                </div>
+                <label class="checkline"><input name="allow_broken" type="checkbox" value="true" {% if c.allow_broken %}checked{% endif %}> Allow broken items for this model</label>
+                <button class="small-button" type="submit">Add model</button>
+              </form>
+            </div>
+          </details>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <section>
+      <div class="panel">
+        <h2>Hot deals</h2>
+        <div class="hot-grid">
+          {% for listing in hot_deals %}
+            <div class="deal">
+              <strong>{{ listing.title }}</strong>
+              <div><span class="score hot">{{ listing.score }}/100</span> · <span class="profit">{{ "%.0f"|format(listing.expected_profit_rsd) }} RSD</span></div>
+              <div class="muted">{{ listing.platform }} · {{ listing.location }}</div>
+            </div>
+          {% else %}
+            <div class="muted">No hot deals yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <form class="filters" method="get">
+        <label>Category <select name="category"><option value="">All</option>{% for c in categories %}<option value="{{ c.name }}" {% if filters.category == c.name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+        <label>Platform <select name="platform"><option value="">All</option>{% for p in platforms %}<option value="{{ p }}" {% if filters.platform == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+        <label>Minimum score <input name="min_score" type="number" value="{{ filters.min_score }}"></label>
+        <button type="submit">Filter</button>
+      </form>
+
+      <table>
+        <thead><tr><th>Listing</th><th>Score</th><th>Profit</th><th>Buy / Resale</th><th>Status</th><th>Reason</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for listing in listings %}
+          <tr>
+            <td>
+              <a href="/listings/{{ listing.id }}">{{ listing.title }}</a>
+              <div class="muted">{{ listing.category }}{% if listing.model_target %} · {{ listing.model_target }}{% endif %} · {{ listing.platform }} · {{ listing.location }}</div>
+              {% if listing.url %}<div><a href="{{ listing.url }}" target="_blank" rel="noreferrer">Open listing</a></div>{% endif %}
+            </td>
+            <td class="score {% if listing.score >= config.alerts.score_threshold %}hot{% endif %}">{{ listing.score }}</td>
+            <td><span class="profit">{{ "%.0f"|format(listing.expected_profit_rsd) }} RSD</span><div class="muted">{{ "%.0f"|format(listing.roi_percent) }}% ROI</div></td>
+            <td>{{ "%.0f"|format(listing.price) }} / {{ "%.0f"|format(listing.estimated_resale_price) }} RSD<div class="muted">Max {{ "%.0f"|format(listing.recommended_max_offer) }}</div></td>
+            <td>
+              <form class="status-form" action="/listings/{{ listing.id }}" method="post">
+                <select name="status">{% for status in statuses %}<option {% if listing.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
+                <input name="notes" value="{{ listing.notes or '' }}" placeholder="notes">
+                <button type="submit">Save</button>
+              </form>
+            </td>
+            <td>{{ listing.flagged_reason }}</td>
+            <td>
+              <form class="listing-actions" action="/listings/{{ listing.id }}/delete" method="post">
+                <a href="/market-scanner?query={{ listing.title | urlencode }}&platform={{ listing.platform | urlencode }}">Run Market Research</a>
+                <button class="small-button danger-button" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="muted">Add a listing or load the examples to start.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+  <script>
+    const modelTargetsByCategory = {
+      {% for c in categories %}
+        {{ c.name | tojson }}: {{ (c.model_targets or []) | map(attribute="name") | list | tojson }}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    };
+    const categorySelect = document.getElementById("listing-category");
+    const modelSelect = document.getElementById("listing-model");
+
+    function refreshModelOptions() {
+      const models = modelTargetsByCategory[categorySelect.value] || [];
+      modelSelect.innerHTML = "";
+      if (!categorySelect.value) {
+        modelSelect.disabled = true;
+        modelSelect.add(new Option("Choose a category first", ""));
+        return;
+      }
+      modelSelect.disabled = false;
+      modelSelect.add(new Option(models.length ? "Auto detect model" : "No exact models added", ""));
+      for (const model of models) {
+        modelSelect.add(new Option(model, model));
+      }
+    }
+
+    categorySelect.addEventListener("change", refreshModelOptions);
+    refreshModelOptions();
+  </script>
+</body>
+</html>
